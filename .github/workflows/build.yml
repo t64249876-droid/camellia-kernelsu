@@ -1,0 +1,49 @@
+name: Build KernelSU Kernel (camellia)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev
+
+      - name: Clone kernel source
+        run: |
+          git clone --depth=1 https://github.com/MiCode/Xiaomi_Kernel_OpenSource.git -b camellia-r-oss kernel
+
+      - name: Clone GCC toolchain
+        run: |
+          git clone --depth=1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 toolchain
+
+      - name: Integrate KernelSU
+        run: |
+          cd kernel
+          curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s legacy
+          grep -q "CONFIG_KSU" arch/arm64/configs/camellia_defconfig || echo "CONFIG_KSU=y" >> arch/arm64/configs/camellia_defconfig
+
+      - name: Build kernel
+        run: |
+          cd kernel
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export CROSS_COMPILE=${GITHUB_WORKSPACE}/toolchain/bin/aarch64-linux-android-
+          mkdir -p out
+          make O=out camellia_defconfig 2>&1 | tee defconfig.log
+          make -j$(nproc) O=out 2>&1 | tee build.log
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-image
+          path: |
+            kernel/out/arch/arm64/boot/Image*
+            kernel/build.log
+            kernel/defconfig.log
