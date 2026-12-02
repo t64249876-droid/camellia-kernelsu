@@ -35,7 +35,7 @@ jobs:
           export HOSTCFLAGS="-Wno-deprecated-declarations"
           mkdir -p out
           make O=out CC=clang camellia_defconfig
-          make -j$(nproc) O=out CC=clang LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error"
+          make -j$(nproc) O=out CC=clang KCFLAGS="-Wno-error"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -43,3 +43,4 @@ jobs:
           name: kernel-image
           path: |
             kernel/out/arch/arm64/boot/Image*
+
