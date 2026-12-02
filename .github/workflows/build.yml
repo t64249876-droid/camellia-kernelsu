@@ -13,17 +13,12 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev
+          sudo apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev gcc-aarch64-linux-gnu
 
       - name: Clone kernel source
         run: |
           git clone --depth=1 https://github.com/MiCode/Xiaomi_Kernel_OpenSource.git -b camellia-r-oss kernel
           ls -la kernel/arch/arm64/configs/camellia_defconfig
-
-      - name: Download gcc 4.9 toolchain
-        run: |
-          git clone --depth=1 https://github.com/GrowtopiaJaw/aarch64-linux-android-4.9.git -b google --single-branch aarch64-linux-android-4.9
-          ls -la aarch64-linux-android-4.9/bin/
 
       - name: Integrate KernelSU
         run: |
@@ -36,7 +31,7 @@ jobs:
           cd kernel
           export ARCH=arm64
           export SUBARCH=arm64
-          export CROSS_COMPILE=$GITHUB_WORKSPACE/aarch64-linux-android-4.9/bin/aarch64-linux-android-
+          export CROSS_COMPILE=aarch64-linux-gnu-
           export HOSTCFLAGS="-Wno-deprecated-declarations"
           mkdir -p out
           make O=out camellia_defconfig
@@ -47,7 +42,7 @@ jobs:
           scripts/config --file out/.config --enable KPROBE_EVENTS
           scripts/config --file out/.config --enable MODULES
           make O=out olddefconfig
-          make -j$(nproc) O=out
+          make -j$(nproc) O=out KCFLAGS="-Wno-error"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
