@@ -17,6 +17,8 @@ jobs:
         run: |
           git clone --depth=1 https://github.com/MiCode/Xiaomi_Kernel_OpenSource.git -b camellia-r-oss kernel
           ls -la kernel/arch/arm64/configs/camellia_defconfig
+          mkdir -p kernel/arch/arm64/boot/dts/mediatek/camellia
+          touch kernel/arch/arm64/boot/dts/mediatek/camellia/cust.dtsi
 
       - name: Integrate KernelSU
         run: |
