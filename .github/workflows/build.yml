@@ -6,14 +6,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container: ubuntu:20.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev gcc-aarch64-linux-gnu
+          apt-get update
+          apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev gcc-aarch64-linux-gnu curl ca-certificates
 
       - name: Clone kernel source
         run: |
@@ -32,7 +30,6 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export CROSS_COMPILE=aarch64-linux-gnu-
-          export HOSTCFLAGS="-Wno-deprecated-declarations"
           mkdir -p out
           make O=out camellia_defconfig
           scripts/config --file out/.config --disable LD_GOLD
@@ -43,7 +40,7 @@ jobs:
           scripts/config --file out/.config --enable MODULES
           scripts/config --file out/.config --enable KSU_KPROBE_HOOKS
           make O=out olddefconfig
-          make -j$(nproc) O=out KCFLAGS="-w"
+          make -j$(nproc) O=out
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
