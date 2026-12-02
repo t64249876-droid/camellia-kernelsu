@@ -38,6 +38,8 @@ jobs:
           scripts/config --file out/.config --enable KPROBES
           scripts/config --file out/.config --enable KPROBE_EVENTS
           scripts/config --file out/.config --enable MODULES
+          scripts/config --file out/.config --disable BLK_INLINE_ENCRYPTION
+          scripts/config --file out/.config --disable BLK_INLINE_ENCRYPTION_FALLBACK
           make O=out olddefconfig
           make -j$(nproc) O=out KCFLAGS="-w"
 
