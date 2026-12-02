@@ -43,7 +43,7 @@ jobs:
           scripts/config --file out/.config --enable MODULES
           scripts/config --file out/.config --disable CC_STACKPROTECTOR_STRONG
           make O=out CC=clang olddefconfig
-          make -j$(nproc) O=out CC=clang KCFLAGS="-Wno-error"
+          make -j$(nproc) O=out CC=clang KCFLAGS="-Wno-error" KBUILD_AFLAGS="-no-integrated-as"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
