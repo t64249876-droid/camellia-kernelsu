@@ -35,6 +35,8 @@ jobs:
           export HOSTCFLAGS="-Wno-deprecated-declarations"
           mkdir -p out
           make O=out CC=clang camellia_defconfig
+          scripts/config --file out/.config --disable LD_GOLD
+          make O=out CC=clang olddefconfig
           make -j$(nproc) O=out CC=clang KCFLAGS="-Wno-error"
 
       - name: Upload artifacts
