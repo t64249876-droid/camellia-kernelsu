@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -13,7 +13,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev gcc-aarch64-linux-gnu
+          sudo apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev gcc-aarch64-linux-gnu clang lld llvm
 
       - name: Clone kernel source
         run: |
@@ -34,8 +34,8 @@ jobs:
           export CROSS_COMPILE=aarch64-linux-gnu-
           export HOSTCFLAGS="-Wno-deprecated-declarations"
           mkdir -p out
-          make O=out camellia_defconfig
-          make -j$(nproc) O=out
+          make O=out CC=clang camellia_defconfig
+          make -j$(nproc) O=out CC=clang LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
