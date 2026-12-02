@@ -39,7 +39,7 @@ jobs:
           scripts/config --file out/.config --enable KPROBE_EVENTS
           scripts/config --file out/.config --enable MODULES
           make O=out olddefconfig
-          make -j$(nproc) O=out
+          make -j$(nproc) O=out KCFLAGS="-w"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
