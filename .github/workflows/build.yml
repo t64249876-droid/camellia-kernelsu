@@ -11,7 +11,7 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
-          apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev gcc-aarch64-linux-gnu curl ca-certificates
+          apt-get install -y git make bc bison flex libssl-dev cpio lz4 libelf-dev libncurses-dev gcc-aarch64-linux-gnu curl ca-certificates xz-utils
 
       - name: Clone kernel source
         run: |
